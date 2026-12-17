@@ -2,6 +2,7 @@ import { productPageUrl } from '../api';
 import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
 import { allergenStatus, evaluateDiet, evaluateProfile, hasIngredients, otherAllergens, type Verdict } from '../domain/evaluate';
 import type { Product } from '../domain/product';
+import { AllergenIcon } from './AllergenIcon';
 import { AllergenBadge, DietBadge } from './Badge';
 
 const VERDICT_TEXT: Record<Verdict['level'], { title: string; icon: string; tone: string }> = {
@@ -51,8 +52,8 @@ interface Props {
 export function ProductView({ product, profile, stale, onRefresh, onEditProfile }: Props) {
   const verdict = evaluateProfile(product, profile);
   const statuses = ALLERGENS.map((allergen) => ({ ...allergen, status: allergenStatus(product, allergen.id) }));
-  const contains = statuses.filter((a) => a.status === 'contains').map((a) => a.name);
-  const traces = statuses.filter((a) => a.status === 'traces').map((a) => a.name);
+  const contains = statuses.filter((a) => a.status === 'contains');
+  const traces = statuses.filter((a) => a.status === 'traces');
   const others = [...new Set([...otherAllergens(product.allergenTags), ...otherAllergens(product.traceTags)])];
   const ingredientsKnown = hasIngredients(product);
   const fetched = new Date(product.fetchedAt).toLocaleDateString('fi-FI');
@@ -99,9 +100,10 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
           <dd>
             {contains.length > 0 ? (
               <ul className="chips">
-                {contains.map((name) => (
-                  <li key={name} className="chip tone-bad">
-                    {name}
+                {contains.map((allergen) => (
+                  <li key={allergen.id} className="chip tone-bad">
+                    <AllergenIcon id={allergen.id} />
+                    {allergen.name}
                   </li>
                 ))}
               </ul>
@@ -113,9 +115,10 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
           <dd>
             {traces.length > 0 ? (
               <ul className="chips">
-                {traces.map((name) => (
-                  <li key={name} className="chip tone-warn">
-                    {name}
+                {traces.map((allergen) => (
+                  <li key={allergen.id} className="chip tone-warn">
+                    <AllergenIcon id={allergen.id} />
+                    {allergen.name}
                   </li>
                 ))}
               </ul>
@@ -143,7 +146,10 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
           <ul className="rows">
             {statuses.map((allergen) => (
               <li key={allergen.id}>
-                <span>{allergen.name}</span>
+                <span className="with-icon">
+                  <AllergenIcon id={allergen.id} size={22} />
+                  {allergen.name}
+                </span>
                 <AllergenBadge status={allergen.status} />
               </li>
             ))}

@@ -16,8 +16,9 @@ Tuotetiedot haetaan avoimesta [Open Food Facts](https://world.openfoodfacts.org)
 puutteellisia tai vanhentuneita. Siksi puuttuva tieto näytetään aina tilana ”ei tietoa”, ei koskaan ”sopii”.
 **Sovellus ei korvaa pakkausmerkintöjä.**
 
-Allergeenien kuvakkeet ovat [Lucide](https://lucide.dev)-kirjastosta (ISC-lisenssi). Maapähkinän, sellerin, sinapin ja
-seesamin kuvakkeet on piirretty samaan tyyliin tiedostossa `src/components/AllergenIcon.tsx`.
+Allergeenien ja ruokavalioiden tunnuksissa käytetään [Lucide](https://lucide.dev)-kirjaston kuvakkeita (ISC-lisenssi).
+Maapähkinän, sellerin, sinapin ja seesamin kuvakkeet on piirretty samaan tyyliin tiedostossa
+`src/components/Emblem.tsx`.
 
 Sopivuuden tulkinnat:
 

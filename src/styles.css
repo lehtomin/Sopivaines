@@ -239,18 +239,39 @@ h3 {
 
 .chip,
 .with-icon {
-  display: inline-flex;
-  gap: 0.4rem;
+  display: flex;
+  gap: 0.5rem;
   align-items: center;
+  min-width: 0;
 }
 
 .chip {
-  padding: 0.3rem 0.7rem;
+  padding: 0.3rem 0.75rem;
   white-space: normal;
 }
 
-.allergen-icon {
+.chip-emblem {
+  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+}
+
+.emblem {
   flex: none;
+}
+
+.ink-ok {
+  color: var(--ok);
+}
+
+.ink-warn {
+  color: var(--warn);
+}
+
+.ink-bad {
+  color: var(--bad);
+}
+
+.ink-muted {
+  color: var(--muted);
 }
 
 .chips {

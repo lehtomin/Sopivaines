@@ -1,9 +1,33 @@
 import { productPageUrl } from '../api';
 import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
-import { allergenStatus, evaluateDiet, evaluateProfile, hasIngredients, otherAllergens, type Verdict } from '../domain/evaluate';
+import {
+  allergenStatus,
+  evaluateDiet,
+  evaluateProfile,
+  hasIngredients,
+  otherAllergens,
+  type AllergenStatus,
+  type DietStatus,
+  type Verdict,
+} from '../domain/evaluate';
 import type { Product } from '../domain/product';
-import { AllergenIcon } from './AllergenIcon';
 import { AllergenBadge, DietBadge } from './Badge';
+import { AllergenEmblem, DietEmblem } from './Emblem';
+
+// Emblems repeat the status colour so the list can be scanned at a glance; the badge still states it in words.
+const ALLERGEN_INK: Record<AllergenStatus, string> = {
+  contains: 'ink-bad',
+  traces: 'ink-warn',
+  notListed: 'ink-muted',
+  unknown: 'ink-muted',
+};
+
+const DIET_INK: Record<DietStatus, string> = {
+  suitable: 'ink-ok',
+  caution: 'ink-warn',
+  unsuitable: 'ink-bad',
+  unknown: 'ink-muted',
+};
 
 const VERDICT_TEXT: Record<Verdict['level'], { title: string; icon: string; tone: string }> = {
   suitable: { title: 'Sopii profiiliisi', icon: '✓', tone: 'ok' },
@@ -101,8 +125,8 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
             {contains.length > 0 ? (
               <ul className="chips">
                 {contains.map((allergen) => (
-                  <li key={allergen.id} className="chip tone-bad">
-                    <AllergenIcon id={allergen.id} />
+                  <li key={allergen.id} className="chip chip-emblem tone-bad">
+                    <AllergenEmblem id={allergen.id} size={28} />
                     {allergen.name}
                   </li>
                 ))}
@@ -116,8 +140,8 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
             {traces.length > 0 ? (
               <ul className="chips">
                 {traces.map((allergen) => (
-                  <li key={allergen.id} className="chip tone-warn">
-                    <AllergenIcon id={allergen.id} />
+                  <li key={allergen.id} className="chip chip-emblem tone-warn">
+                    <AllergenEmblem id={allergen.id} size={28} />
                     {allergen.name}
                   </li>
                 ))}
@@ -147,7 +171,7 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
             {statuses.map((allergen) => (
               <li key={allergen.id}>
                 <span className="with-icon">
-                  <AllergenIcon id={allergen.id} size={22} />
+                  <AllergenEmblem id={allergen.id} className={ALLERGEN_INK[allergen.status]} />
                   {allergen.name}
                 </span>
                 <AllergenBadge status={allergen.status} />
@@ -164,9 +188,12 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
             const { status, reason } = evaluateDiet(product, diet.id);
             return (
               <li key={diet.id}>
-                <span>
-                  {diet.name}
-                  <small>{reason}</small>
+                <span className="with-icon">
+                  <DietEmblem id={diet.id} className={DIET_INK[status]} />
+                  <span>
+                    {diet.name}
+                    <small>{reason}</small>
+                  </span>
                 </span>
                 <DietBadge status={status} />
               </li>

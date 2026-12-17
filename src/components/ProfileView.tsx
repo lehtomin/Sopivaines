@@ -1,5 +1,5 @@
 import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
-import { AllergenIcon } from './AllergenIcon';
+import { AllergenEmblem, DietEmblem } from './Emblem';
 
 function toggled<T>(items: T[], item: T): T[] {
   return items.includes(item) ? items.filter((existing) => existing !== item) : [...items, item];
@@ -28,7 +28,7 @@ export function ProfileView({ profile, onChange }: Props) {
               checked={profile.allergens.includes(allergen.id)}
               onChange={() => onChange({ ...profile, allergens: toggled(profile.allergens, allergen.id) })}
             />
-            <AllergenIcon id={allergen.id} size={24} />
+            <AllergenEmblem id={allergen.id} size={36} />
             <span>
               {allergen.name}
               {allergen.detail && <small>{allergen.detail}</small>}
@@ -46,6 +46,7 @@ export function ProfileView({ profile, onChange }: Props) {
               checked={profile.diets.includes(diet.id)}
               onChange={() => onChange({ ...profile, diets: toggled(profile.diets, diet.id) })}
             />
+            <DietEmblem id={diet.id} size={36} />
             <span>{diet.name}</span>
           </label>
         ))}

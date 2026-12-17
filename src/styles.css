@@ -1,38 +1,47 @@
 :root {
   color-scheme: light dark;
-  --brand: #1f7a4d;
-  --bg: #f4f6f5;
-  --surface: #ffffff;
-  --text: #17211c;
-  --muted: #5a6660;
-  --border: #d9dfdc;
-  --ok: #1a6b43;
-  --ok-bg: #dff3e8;
-  --warn: #8a5300;
-  --warn-bg: #fdebc8;
-  --bad: #a52a1c;
-  --bad-bg: #fbdcd7;
-  --unknown: #4d5963;
-  --unknown-bg: #e6eaed;
+  /* Palette: forest green #405D45, sage #899C7C, pale leaf #DCE5D3, oat #E9DCC8, warm cream #F7F3E9, terracotta #C98770 */
+  --brand: #405d45;
+  --on-brand: #f7f3e9;
+  --accent: #405d45;
+  --sage: #899c7c;
+  --focus: #b56a50;
+  --bg: #f7f3e9;
+  --surface: #fffdf9;
+  --text: #26302a;
+  --muted: #5f6b5e;
+  --border: #e9dcc8;
+  /* Status text colours are darkened within each hue so they stay readable on their tinted backgrounds. */
+  --ok: #36533b;
+  --ok-bg: #dce5d3;
+  --warn: #76530f;
+  --warn-bg: #f3e2b3;
+  --bad: #8e3a24;
+  --bad-bg: #f2d5ca;
+  --unknown: #55574d;
+  --unknown-bg: #ece6d8;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.45;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111614;
-    --surface: #1b2320;
-    --text: #edf2ef;
-    --muted: #a3afa9;
-    --border: #33403a;
-    --ok: #8fe0b4;
-    --ok-bg: #173c2a;
-    --warn: #ffd083;
-    --warn-bg: #4a3409;
-    --bad: #ffb0a6;
-    --bad-bg: #55201a;
-    --unknown: #c5cfd6;
-    --unknown-bg: #2c363d;
+    --brand: #4c6e52;
+    --accent: #bcd6b0;
+    --focus: #e0a38d;
+    --bg: #1a211c;
+    --surface: #242d27;
+    --text: #f7f3e9;
+    --muted: #a9b5a3;
+    --border: #3a473d;
+    --ok: #bcd6b0;
+    --ok-bg: #2e4634;
+    --warn: #edd08b;
+    --warn-bg: #4b3d14;
+    --bad: #f2b8a5;
+    --bad-bg: #5b2d20;
+    --unknown: #d2cec0;
+    --unknown-bg: #3a3c36;
   }
 }
 
@@ -96,7 +105,7 @@ small {
 .app-header {
   padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .app-header h1 {
@@ -134,11 +143,11 @@ h3 {
 
 .button-primary {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .button-secondary {
-  border-color: var(--border);
+  border-color: var(--sage);
   background: var(--surface);
   color: var(--text);
 }
@@ -149,7 +158,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid #f0a020;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -185,14 +194,8 @@ h3 {
 }
 
 .tabs button[aria-current='page'] {
-  color: var(--brand);
+  color: var(--accent);
   font-weight: 700;
-}
-
-@media (prefers-color-scheme: dark) {
-  .tabs button[aria-current='page'] {
-    color: var(--ok);
-  }
 }
 
 .tabs svg {
@@ -384,7 +387,7 @@ h3 {
   min-width: 0;
   min-height: 3rem;
   padding: 0 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--sage);
   border-radius: 0.75rem;
   background: var(--surface);
   color: var(--text);

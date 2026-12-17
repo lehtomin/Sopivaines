@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   /* Palette: forest green #405D45, sage #899C7C, pale leaf #DCE5D3, oat #E9DCC8, warm cream #F7F3E9, terracotta #C98770 */
   --brand: #405d45;
   --on-brand: #f7f3e9;
@@ -24,25 +24,25 @@
   line-height: 1.45;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #4c6e52;
-    --accent: #bcd6b0;
-    --focus: #e0a38d;
-    --bg: #1a211c;
-    --surface: #242d27;
-    --text: #f7f3e9;
-    --muted: #a9b5a3;
-    --border: #3a473d;
-    --ok: #bcd6b0;
-    --ok-bg: #2e4634;
-    --warn: #edd08b;
-    --warn-bg: #4b3d14;
-    --bad: #f2b8a5;
-    --bad-bg: #5b2d20;
-    --unknown: #d2cec0;
-    --unknown-bg: #3a3c36;
-  }
+/* Set by applyTheme() from the user's choice or the device setting. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #4c6e52;
+  --accent: #bcd6b0;
+  --focus: #e0a38d;
+  --bg: #1a211c;
+  --surface: #242d27;
+  --text: #f7f3e9;
+  --muted: #a9b5a3;
+  --border: #3a473d;
+  --ok: #bcd6b0;
+  --ok-bg: #2e4634;
+  --warn: #edd08b;
+  --warn-bg: #4b3d14;
+  --bad: #f2b8a5;
+  --bad-bg: #5b2d20;
+  --unknown: #d2cec0;
+  --unknown-bg: #3a3c36;
 }
 
 * {

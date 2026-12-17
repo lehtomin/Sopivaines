@@ -1,8 +1,10 @@
 import { ALLERGENS, DIETS, type AllergenId, type DietId, type Profile } from './domain/catalog';
 import { isProduct, type Product } from './domain/product';
+import { THEMES, type Theme } from './theme';
 
 const PROFILE_KEY = 'sopivaines.profile';
 const HISTORY_KEY = 'sopivaines.history';
+const THEME_KEY = 'sopivaines.theme';
 const HISTORY_LIMIT = 50;
 
 function read(key: string): unknown {
@@ -47,4 +49,13 @@ export function withProduct(history: Product[], product: Product): Product[] {
 
 export function saveHistory(history: Product[]): void {
   write(HISTORY_KEY, history);
+}
+
+export function loadTheme(): Theme {
+  const stored = read(THEME_KEY);
+  return THEMES.find((theme) => theme.id === stored)?.id ?? 'system';
+}
+
+export function saveTheme(theme: Theme): void {
+  write(THEME_KEY, theme);
 }

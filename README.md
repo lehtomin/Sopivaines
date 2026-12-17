@@ -7,6 +7,7 @@ allergeenit sekä sopivuus eri ruokavalioihin.
 - Ruokavaliot: vegaaninen, kasvis, gluteeniton, laktoositon, maidoton, pähkinätön, kananmunaton, palmuöljytön
 - Oma profiili: valitse allergiasi ja ruokavaliosi, niin näet ylimpänä sopiiko tuote sinulle
 - Skannaushistoria, joka toimii myös ilman verkkoyhteyttä
+- Vaalea ja tumma teema: oletuksena puhelimen asetuksen mukaan, vaihdettavissa profiilista
 - Ei palvelinta, käyttäjätilejä eikä seurantaa: profiili ja historia ovat vain omassa laitteessa
 
 ## Tietolähde ja vastuu

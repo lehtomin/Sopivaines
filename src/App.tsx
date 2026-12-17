@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { fetchProduct, productPageUrl } from './api';
 import { HistoryView } from './components/HistoryView';
 import { ProductView } from './components/ProductView';
 import { ProfileView } from './components/ProfileView';
 import { Scanner } from './components/Scanner';
 import { normalizeBarcode, type Product } from './domain/product';
-import { loadHistory, loadProfile, saveHistory, saveProfile, withProduct } from './storage';
+import { loadHistory, loadProfile, loadTheme, saveHistory, saveProfile, saveTheme, withProduct } from './storage';
+import { applyTheme } from './theme';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -66,12 +67,16 @@ export function App() {
   const [tab, setTab] = useState<Tab>('scan');
   const [profile, setProfile] = useState(loadProfile);
   const [history, setHistory] = useState(loadHistory);
+  const [theme, setTheme] = useState(loadTheme);
   const [lookup, setLookup] = useState<Lookup>({ state: 'idle' });
   const [scanning, setScanning] = useState(false);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => saveProfile(profile), [profile]);
   useEffect(() => saveHistory(history), [history]);
+  useEffect(() => saveTheme(theme), [theme]);
+  // Before the first paint, so the app never flashes in the wrong theme.
+  useLayoutEffect(() => applyTheme(theme), [theme]);
 
   const reset = (startScanning: boolean) => {
     request.current?.abort();
@@ -201,7 +206,7 @@ export function App() {
       <main>
         {tab === 'scan' && scanTab()}
         {tab === 'history' && <HistoryView history={history} profile={profile} onOpen={openSaved} onClear={() => setHistory([])} />}
-        {tab === 'profile' && <ProfileView profile={profile} onChange={setProfile} />}
+        {tab === 'profile' && <ProfileView profile={profile} onChange={setProfile} theme={theme} onThemeChange={setTheme} />}
       </main>
 
       <nav className="tabs" aria-label="Päävalikko">

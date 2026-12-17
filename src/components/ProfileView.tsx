@@ -1,4 +1,5 @@
 import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
+import { THEMES, type Theme } from '../theme';
 import { AllergenEmblem, DietEmblem } from './Emblem';
 
 function toggled<T>(items: T[], item: T): T[] {
@@ -8,9 +9,11 @@ function toggled<T>(items: T[], item: T): T[] {
 interface Props {
   profile: Profile;
   onChange: (profile: Profile) => void;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
 }
 
-export function ProfileView({ profile, onChange }: Props) {
+export function ProfileView({ profile, onChange, theme, onThemeChange }: Props) {
   return (
     <div className="profile">
       <h2>Oma profiili</h2>
@@ -48,6 +51,16 @@ export function ProfileView({ profile, onChange }: Props) {
             />
             <DietEmblem id={diet.id} size={36} />
             <span>{diet.name}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>Teema</legend>
+        {THEMES.map((option) => (
+          <label key={option.id} className="option">
+            <input type="radio" name="theme" checked={theme === option.id} onChange={() => onThemeChange(option.id)} />
+            <span>{option.name}</span>
           </label>
         ))}
       </fieldset>

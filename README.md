@@ -5,10 +5,11 @@ allergeenit sekä sopivuus eri ruokavalioihin.
 
 - Kaikki 14 EU:ssa ilmoitettavaa allergeenia, ”saattaa sisältää” ‑merkinnät erikseen
 - Ruokavaliot: vegaaninen, kasvis, gluteeniton, laktoositon, maidoton, pähkinätön, kananmunaton, palmuöljytön
-- Oma profiili: valitse allergiasi ja ruokavaliosi, niin näet ylimpänä sopiiko tuote sinulle
+- Profiilit: tee enintään kymmenen profiilia, esimerkiksi yksi jokaiselle perheenjäsenelle, ja valitse kenelle
+  skannattu tuote tarkistetaan. Tulos näkyy ylimpänä jokaiselle valitulle profiilille.
 - Skannaushistoria, joka toimii myös ilman verkkoyhteyttä
-- Vaalea ja tumma teema: oletuksena puhelimen asetuksen mukaan, vaihdettavissa profiilista
-- Ei palvelinta, käyttäjätilejä eikä seurantaa: profiili ja historia ovat vain omassa laitteessa
+- Vaalea ja tumma teema: oletuksena puhelimen asetuksen mukaan, vaihdettavissa Profiilit-välilehdeltä
+- Ei palvelinta, käyttäjätilejä eikä seurantaa: profiilit ja historia ovat vain omassa laitteessa
 
 ## Tietolähde ja vastuu
 

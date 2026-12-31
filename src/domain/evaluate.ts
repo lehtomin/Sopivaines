@@ -1,4 +1,4 @@
-import { ALLERGENS, DIETS, type AllergenId, type DietId, type Profile } from './catalog';
+import { ALLERGENS, DIETS, type AllergenId, type DietId, type Needs, type Profile } from './catalog';
 import type { Product } from './product';
 
 /**
@@ -137,8 +137,8 @@ export function evaluateDiet(product: Product, diet: DietId): DietResult {
   }
 }
 
-/** How the product fits the user's own allergies and diets, or null if the profile is empty. */
-export function evaluateProfile(product: Product, profile: Profile): Verdict | null {
+/** How the product fits a person's allergies and diets, or null if they have none selected. */
+export function evaluateProfile(product: Product, profile: Needs): Verdict | null {
   if (profile.allergens.length === 0 && profile.diets.length === 0) return null;
 
   const issues: VerdictIssue[] = [];
@@ -160,4 +160,26 @@ export function evaluateProfile(product: Product, profile: Profile): Verdict | n
 
   const level = issues.some((issue) => issue.level === 'unsuitable') ? 'unsuitable' : issues.length > 0 ? 'check' : 'suitable';
   return { level, issues };
+}
+
+export interface ProfileVerdict {
+  profile: Profile;
+  verdict: Verdict;
+}
+
+/** Verdicts for the profiles that are included in the check and have something selected. */
+export function evaluateProfiles(product: Product, profiles: Profile[]): ProfileVerdict[] {
+  const verdicts: ProfileVerdict[] = [];
+  for (const profile of profiles) {
+    const verdict = profile.included ? evaluateProfile(product, profile) : null;
+    if (verdict) verdicts.push({ profile, verdict });
+  }
+  return verdicts;
+}
+
+/** The most serious level among the verdicts: the product suits everyone only if it suits each person. */
+export function overallLevel(verdicts: ProfileVerdict[]): Verdict['level'] | null {
+  if (verdicts.length === 0) return null;
+  if (verdicts.some(({ verdict }) => verdict.level === 'unsuitable')) return 'unsuitable';
+  return verdicts.some(({ verdict }) => verdict.level === 'check') ? 'check' : 'suitable';
 }

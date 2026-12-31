@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { allergenStatus, evaluateDiet, evaluateProfile, otherAllergens } from './evaluate';
+import type { Profile } from './catalog';
+import { allergenStatus, evaluateDiet, evaluateProfile, evaluateProfiles, otherAllergens, overallLevel } from './evaluate';
+import { MAX_PROFILES, createProfile, normalise, parseProfiles } from './profiles';
 import { normalizeBarcode, parseProduct, type Product } from './product';
 
 function product(overrides: Partial<Product> = {}): Product {
@@ -120,6 +122,59 @@ describe('evaluateProfile', () => {
     expect(evaluateProfile(product({ traceTags: ['en:nuts'] }), profile)?.level).toBe('check');
     expect(evaluateProfile(product({ ingredientsText: '' }), profile)?.level).toBe('check');
     expect(evaluateProfile(product(), profile)).toEqual({ level: 'suitable', issues: [] });
+  });
+});
+
+describe('several profiles', () => {
+  const person = (overrides: Partial<Profile>): Profile => ({ id: '1', name: 'Minä', included: true, allergens: [], diets: [], ...overrides });
+
+  it('checks only the included profiles that have something selected', () => {
+    const profiles = [
+      person({ id: '1', name: 'Minna', allergens: ['milk'] }),
+      person({ id: '2', name: 'Eino', allergens: ['nuts'] }),
+      person({ id: '3', name: 'Aino', allergens: ['milk'], included: false }),
+      person({ id: '4', name: 'Vieras' }),
+    ];
+    const verdicts = evaluateProfiles(product({ allergenTags: ['en:milk'] }), profiles);
+    expect(verdicts.map(({ profile, verdict }) => [profile.name, verdict.level])).toEqual([
+      ['Minna', 'unsuitable'],
+      ['Eino', 'suitable'],
+    ]);
+  });
+
+  it('takes the most serious result as the overall level', () => {
+    const profiles = [person({ id: '1', allergens: ['eggs'] }), person({ id: '2', allergens: ['nuts'] })];
+    expect(overallLevel(evaluateProfiles(product(), profiles))).toBe('suitable');
+    expect(overallLevel(evaluateProfiles(product({ traceTags: ['en:nuts'] }), profiles))).toBe('check');
+    expect(overallLevel(evaluateProfiles(product({ allergenTags: ['en:eggs'], traceTags: ['en:nuts'] }), profiles))).toBe('unsuitable');
+    expect(overallLevel([])).toBeNull();
+  });
+
+  it('carries over the single profile saved by earlier versions', () => {
+    expect(parseProfiles(null, { allergens: ['milk', 'kiwi'], diets: ['vegan'] })).toEqual([
+      { id: '1', name: 'Minä', included: true, allergens: ['milk'], diets: ['vegan'] },
+    ]);
+    expect(parseProfiles(null, null)).toEqual([{ id: '1', name: 'Minä', included: true, allergens: [], diets: [] }]);
+  });
+
+  it('repairs stored profiles and keeps at most ten', () => {
+    const stored = [
+      { id: 'a', name: 'Minna', included: false, allergens: ['milk'], diets: [] },
+      { id: 'a', name: 'Eino', allergens: 'nuts' },
+      ...Array.from({ length: 12 }, (_, index) => ({ id: `x${index}`, name: `Vieras ${index}` })),
+    ];
+    const profiles = parseProfiles(stored, { allergens: ['fish'] });
+    expect(profiles).toHaveLength(MAX_PROFILES);
+    expect(profiles[0]).toEqual({ id: 'a', name: 'Minna', included: false, allergens: ['milk'], diets: [] });
+    expect(profiles[1]).toMatchObject({ name: 'Eino', included: true, allergens: [] });
+    expect(new Set(profiles.map((profile) => profile.id)).size).toBe(MAX_PROFILES);
+  });
+
+  it('always includes a profile that is the only one', () => {
+    expect(parseProfiles([{ id: '1', name: 'Minna', included: false }], null)[0]?.included).toBe(true);
+    const two = [person({ id: '1', included: false }), person({ id: '2' })];
+    expect(normalise(two)).toBe(two);
+    expect(createProfile(two)).toMatchObject({ id: '3', name: 'Profiili 3', included: true });
   });
 });
 

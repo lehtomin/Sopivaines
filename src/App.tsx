@@ -3,10 +3,13 @@ import { fetchProduct, productPageUrl } from './api';
 import { HistoryView } from './components/HistoryView';
 import { Leaf, Logo } from './components/Logo';
 import { ProductView } from './components/ProductView';
+import { ProfilePicker } from './components/ProfilePicker';
 import { ProfileView } from './components/ProfileView';
 import { Scanner } from './components/Scanner';
+import type { Profile } from './domain/catalog';
+import { normalise } from './domain/profiles';
 import { normalizeBarcode, type Product } from './domain/product';
-import { loadHistory, loadProfile, loadTheme, saveHistory, saveProfile, saveTheme, withProduct } from './storage';
+import { loadHistory, loadProfiles, loadTheme, saveHistory, saveProfiles, saveTheme, withProduct } from './storage';
 import { applyTheme } from './theme';
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -23,7 +26,7 @@ type Lookup =
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'scan', label: 'Skannaa', icon: <path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12" /> },
   { id: 'history', label: 'Historia', icon: <path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" /> },
-  { id: 'profile', label: 'Profiili', icon: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0" /> },
+  { id: 'profile', label: 'Profiilit', icon: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0" /> },
 ];
 
 function ManualEntry({ onSubmit }: { onSubmit: (code: string) => void }) {
@@ -66,18 +69,20 @@ function ManualEntry({ onSubmit }: { onSubmit: (code: string) => void }) {
 
 export function App() {
   const [tab, setTab] = useState<Tab>('scan');
-  const [profile, setProfile] = useState(loadProfile);
+  const [profiles, setProfiles] = useState(loadProfiles);
   const [history, setHistory] = useState(loadHistory);
   const [theme, setTheme] = useState(loadTheme);
   const [lookup, setLookup] = useState<Lookup>({ state: 'idle' });
   const [scanning, setScanning] = useState(false);
   const request = useRef<AbortController | null>(null);
 
-  useEffect(() => saveProfile(profile), [profile]);
+  useEffect(() => saveProfiles(profiles), [profiles]);
   useEffect(() => saveHistory(history), [history]);
   useEffect(() => saveTheme(theme), [theme]);
   // Before the first paint, so the app never flashes in the wrong theme.
   useLayoutEffect(() => applyTheme(theme), [theme]);
+
+  const changeProfiles = (next: Profile[]) => setProfiles(normalise(next));
 
   const reset = (startScanning: boolean) => {
     request.current?.abort();
@@ -138,6 +143,7 @@ export function App() {
                 </button>
               </>
             )}
+            {profiles.length > 1 && <ProfilePicker profiles={profiles} onChange={changeProfiles} />}
             <ManualEntry onSubmit={lookUp} />
           </div>
         );
@@ -159,7 +165,7 @@ export function App() {
             </button>
             <ProductView
               product={lookup.product}
-              profile={profile}
+              profiles={profiles}
               stale={lookup.stale}
               onRefresh={() => lookUp(lookup.product.code)}
               onEditProfile={() => setTab('profile')}
@@ -213,8 +219,8 @@ export function App() {
 
       <main>
         {tab === 'scan' && scanTab()}
-        {tab === 'history' && <HistoryView history={history} profile={profile} onOpen={openSaved} onClear={() => setHistory([])} />}
-        {tab === 'profile' && <ProfileView profile={profile} onChange={setProfile} theme={theme} onThemeChange={setTheme} />}
+        {tab === 'history' && <HistoryView history={history} profiles={profiles} onOpen={openSaved} onClear={() => setHistory([])} />}
+        {tab === 'profile' && <ProfileView profiles={profiles} onChange={changeProfiles} theme={theme} onThemeChange={setTheme} />}
       </main>
 
       <nav className="tabs" aria-label="Päävalikko">

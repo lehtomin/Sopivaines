@@ -1,8 +1,11 @@
-import { ALLERGENS, DIETS, type AllergenId, type DietId, type Profile } from './domain/catalog';
+import type { Profile } from './domain/catalog';
+import { parseProfiles } from './domain/profiles';
 import { isProduct, type Product } from './domain/product';
 import { THEMES, type Theme } from './theme';
 
-const PROFILE_KEY = 'sopivaines.profile';
+/** The single unnamed profile of earlier versions; read once to carry it over. */
+const LEGACY_PROFILE_KEY = 'sopivaines.profile';
+const PROFILES_KEY = 'sopivaines.profiles';
 const HISTORY_KEY = 'sopivaines.history';
 const THEME_KEY = 'sopivaines.theme';
 const HISTORY_LIMIT = 50;
@@ -24,17 +27,17 @@ function write(key: string, value: unknown): void {
   }
 }
 
-export function loadProfile(): Profile {
-  const stored = read(PROFILE_KEY) as { allergens?: unknown; diets?: unknown } | null;
-  const chosen = (value: unknown) => (Array.isArray(value) ? value : []);
-  return {
-    allergens: ALLERGENS.map((a): AllergenId => a.id).filter((id) => chosen(stored?.allergens).includes(id)),
-    diets: DIETS.map((d): DietId => d.id).filter((id) => chosen(stored?.diets).includes(id)),
-  };
+export function loadProfiles(): Profile[] {
+  return parseProfiles(read(PROFILES_KEY), read(LEGACY_PROFILE_KEY));
 }
 
-export function saveProfile(profile: Profile): void {
-  write(PROFILE_KEY, profile);
+export function saveProfiles(profiles: Profile[]): void {
+  write(PROFILES_KEY, profiles);
+  try {
+    localStorage.removeItem(LEGACY_PROFILE_KEY);
+  } catch {
+    // Same as in write(): storage may be unavailable.
+  }
 }
 
 export function loadHistory(): Product[] {

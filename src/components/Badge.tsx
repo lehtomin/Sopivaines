@@ -1,4 +1,4 @@
-import type { AllergenStatus, DietStatus } from '../domain/evaluate';
+import type { AllergenStatus, DietStatus, Verdict } from '../domain/evaluate';
 
 type Tone = 'ok' | 'warn' | 'bad' | 'unknown';
 
@@ -22,6 +22,12 @@ const ALLERGEN_META: Record<AllergenStatus, Meta> = {
   unknown: { label: 'Ei tietoa', icon: '?', tone: 'unknown' },
 };
 
+const VERDICT_META: Record<Verdict['level'], Meta> = {
+  suitable: { label: 'Sopii', icon: '✓', tone: 'ok' },
+  check: { label: 'Tarkista', icon: '!', tone: 'warn' },
+  unsuitable: { label: 'Ei sovi', icon: '✕', tone: 'bad' },
+};
+
 function Badge({ label, icon, tone }: Meta) {
   return (
     <span className={`badge tone-${tone}`}>
@@ -36,4 +42,8 @@ export function DietBadge({ status }: { status: DietStatus }) {
 
 export function AllergenBadge({ status }: { status: AllergenStatus }) {
   return <Badge {...ALLERGEN_META[status]} />;
+}
+
+export function VerdictBadge({ level }: { level: Verdict['level'] }) {
+  return <Badge {...VERDICT_META[level]} />;
 }

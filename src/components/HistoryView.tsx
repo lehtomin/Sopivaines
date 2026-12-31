@@ -1,21 +1,16 @@
 import type { Profile } from '../domain/catalog';
-import { evaluateProfile, type Verdict } from '../domain/evaluate';
+import { evaluateProfiles, overallLevel } from '../domain/evaluate';
 import type { Product } from '../domain/product';
-
-const VERDICT_LABEL: Record<Verdict['level'], { label: string; icon: string; tone: string }> = {
-  suitable: { label: 'Sopii', icon: '✓', tone: 'ok' },
-  check: { label: 'Tarkista', icon: '!', tone: 'warn' },
-  unsuitable: { label: 'Ei sovi', icon: '✕', tone: 'bad' },
-};
+import { VerdictBadge } from './Badge';
 
 interface Props {
   history: Product[];
-  profile: Profile;
+  profiles: Profile[];
   onOpen: (product: Product) => void;
   onClear: () => void;
 }
 
-export function HistoryView({ history, profile, onOpen, onClear }: Props) {
+export function HistoryView({ history, profiles, onOpen, onClear }: Props) {
   if (history.length === 0) {
     return (
       <div className="history">
@@ -30,8 +25,8 @@ export function HistoryView({ history, profile, onOpen, onClear }: Props) {
       <h2>Historia</h2>
       <ul className="history-list">
         {history.map((product) => {
-          const verdict = evaluateProfile(product, profile);
-          const meta = verdict && VERDICT_LABEL[verdict.level];
+          // With several profiles the badge shows the most serious result among them.
+          const level = overallLevel(evaluateProfiles(product, profiles));
           return (
             <li key={product.code}>
               <button type="button" onClick={() => onOpen(product)}>
@@ -42,11 +37,7 @@ export function HistoryView({ history, profile, onOpen, onClear }: Props) {
                     {[product.brands, new Date(product.fetchedAt).toLocaleDateString('fi-FI')].filter(Boolean).join(' · ')}
                   </small>
                 </span>
-                {meta && (
-                  <span className={`badge tone-${meta.tone}`}>
-                    <span aria-hidden="true">{meta.icon}</span> {meta.label}
-                  </span>
-                )}
+                {level && <VerdictBadge level={level} />}
               </button>
             </li>
           );

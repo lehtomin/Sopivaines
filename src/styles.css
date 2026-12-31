@@ -218,6 +218,19 @@ h3 {
   font-size: 1.15rem;
 }
 
+.button-small {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.button-danger {
+  border-color: var(--bad);
+  background: var(--surface);
+  color: var(--bad);
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -440,7 +453,8 @@ h3 {
   gap: 0.4rem;
 }
 
-.manual label {
+.manual label,
+.field label {
   font-weight: 600;
 }
 
@@ -449,7 +463,14 @@ h3 {
   gap: 0.5rem;
 }
 
-.manual input {
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.manual input,
+.field input {
   flex: 1;
   min-width: 0;
   min-height: 3rem;
@@ -595,6 +616,68 @@ details summary {
   flex: none;
   width: 1.4rem;
   height: 1.4rem;
+  accent-color: var(--accent);
+}
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.profile-list .option,
+.profile-single {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0;
+}
+
+/* Choosing who a scan is checked for */
+
+.picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.picker-chip {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.7rem;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.picker-chip:has(input:checked) {
+  background: var(--highlight);
+}
+
+.picker-chip input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
   accent-color: var(--accent);
 }
 

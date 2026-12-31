@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
+import { MAX_NAME_LENGTH, MAX_PROFILES, createProfile, displayName } from '../domain/profiles';
 import { THEMES, type Theme } from '../theme';
 import { AllergenEmblem, DietEmblem } from './Emblem';
 
@@ -6,21 +8,44 @@ function toggled<T>(items: T[], item: T): T[] {
   return items.includes(item) ? items.filter((existing) => existing !== item) : [...items, item];
 }
 
-interface Props {
-  profile: Profile;
-  onChange: (profile: Profile) => void;
-  theme: Theme;
-  onThemeChange: (theme: Theme) => void;
+function summary(profile: Profile): string {
+  const avoided = ALLERGENS.filter((allergen) => profile.allergens.includes(allergen.id)).map((a) => a.name.toLowerCase());
+  const diets = DIETS.filter((diet) => profile.diets.includes(diet.id)).map((d) => d.name.toLowerCase());
+  const parts = [];
+  if (avoided.length > 0) parts.push(`Välttää: ${avoided.join(', ')}`);
+  if (diets.length > 0) parts.push(`Ruokavalio: ${diets.join(', ')}`);
+  return parts.join(' · ') || 'Ei vielä valintoja';
 }
 
-export function ProfileView({ profile, onChange, theme, onThemeChange }: Props) {
+interface EditorProps {
+  profile: Profile;
+  canDelete: boolean;
+  onChange: (profile: Profile) => void;
+  onDelete: () => void;
+  onClose: () => void;
+}
+
+function ProfileEditor({ profile, canDelete, onChange, onDelete, onClose }: EditorProps) {
   return (
     <div className="profile">
-      <h2>Oma profiili</h2>
+      <button type="button" className="button button-secondary" onClick={onClose}>
+        Takaisin profiileihin
+      </button>
+      <h2>{displayName(profile)}</h2>
       <p className="muted">
-        Valitse allergiasi ja ruokavaliosi. Skannattu tuote arvioidaan niiden perusteella. Valinnat tallentuvat vain
-        tähän laitteeseen.
+        Valitse, mitä tämä henkilö välttää ja mitä ruokavalioita hän noudattaa. Muutokset tallentuvat heti.
       </p>
+
+      <div className="field">
+        <label htmlFor="profile-name">Nimi</label>
+        <input
+          id="profile-name"
+          autoComplete="off"
+          maxLength={MAX_NAME_LENGTH}
+          value={profile.name}
+          onChange={(event) => onChange({ ...profile, name: event.target.value })}
+        />
+      </div>
 
       <fieldset>
         <legend>Vältettävät allergeenit</legend>
@@ -55,6 +80,107 @@ export function ProfileView({ profile, onChange, theme, onThemeChange }: Props) 
         ))}
       </fieldset>
 
+      <button type="button" className="button button-primary" onClick={onClose}>
+        Valmis
+      </button>
+      {canDelete && (
+        <button
+          type="button"
+          className="button button-danger"
+          onClick={() => {
+            if (window.confirm(`Poistetaanko profiili ”${displayName(profile)}”?`)) onDelete();
+          }}
+        >
+          Poista profiili
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface Props {
+  profiles: Profile[];
+  onChange: (profiles: Profile[]) => void;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
+}
+
+export function ProfileView({ profiles, onChange, theme, onThemeChange }: Props) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = profiles.find((profile) => profile.id === editingId);
+  const several = profiles.length > 1;
+
+  const update = (changed: Profile) => onChange(profiles.map((profile) => (profile.id === changed.id ? changed : profile)));
+
+  if (editing) {
+    return (
+      <ProfileEditor
+        profile={editing}
+        canDelete={several}
+        onChange={update}
+        onDelete={() => onChange(profiles.filter((profile) => profile.id !== editing.id))}
+        onClose={() => setEditingId(null)}
+      />
+    );
+  }
+
+  const add = () => {
+    const added = createProfile(profiles);
+    onChange([...profiles, added]);
+    setEditingId(added.id);
+  };
+
+  return (
+    <div className="profile">
+      <h2>Profiilit</h2>
+      <p className="muted">
+        Tee oma profiili jokaiselle, jonka allergiat tai ruokavalio pitää huomioida. Skannattu tuote arvioidaan
+        profiilien perusteella. Tiedot tallentuvat vain tähän laitteeseen.
+      </p>
+
+      <fieldset>
+        <legend>{several ? 'Kenelle tuotteet tarkistetaan?' : 'Profiili'}</legend>
+        <ul className="profile-list">
+          {profiles.map((profile) => (
+            <li key={profile.id}>
+              {several ? (
+                <label className="option">
+                  <input
+                    type="checkbox"
+                    checked={profile.included}
+                    onChange={() => update({ ...profile, included: !profile.included })}
+                  />
+                  <span>
+                    {displayName(profile)}
+                    <small>{summary(profile)}</small>
+                  </span>
+                </label>
+              ) : (
+                <span className="profile-single">
+                  {displayName(profile)}
+                  <small>{summary(profile)}</small>
+                </span>
+              )}
+              <button
+                type="button"
+                className="button button-secondary button-small"
+                aria-label={`Muokkaa profiilia ${displayName(profile)}`}
+                onClick={() => setEditingId(profile.id)}
+              >
+                Muokkaa
+              </button>
+            </li>
+          ))}
+        </ul>
+        {profiles.length < MAX_PROFILES ? (
+          <button type="button" className="button button-secondary" onClick={add}>
+            Lisää profiili
+          </button>
+        ) : (
+          <p className="muted">Profiileja voi olla enintään {MAX_PROFILES}.</p>
+        )}
+      </fieldset>
+
       <fieldset>
         <legend>Teema</legend>
         {THEMES.map((option) => (
@@ -80,9 +206,9 @@ export function ProfileView({ profile, onChange, theme, onThemeChange }: Props) 
         </p>
         <p>
           <strong>Sovellus ei korvaa pakkausmerkintöjä.</strong> Tarkista allergeenit aina pakkauksesta, etenkin jos
-          allergiasi on vakava.
+          allergia on vakava.
         </p>
-        <p>Sovellus ei kerää tietoja sinusta. Profiili ja skannaushistoria ovat vain tässä laitteessa.</p>
+        <p>Sovellus ei kerää tietoja sinusta. Profiilit ja skannaushistoria ovat vain tässä laitteessa.</p>
       </section>
     </div>
   );

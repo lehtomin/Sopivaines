@@ -3,15 +3,17 @@ import { ALLERGENS, DIETS, type Profile } from '../domain/catalog';
 import {
   allergenStatus,
   evaluateDiet,
-  evaluateProfile,
+  evaluateProfiles,
   hasIngredients,
   otherAllergens,
   type AllergenStatus,
   type DietStatus,
+  type ProfileVerdict,
   type Verdict,
 } from '../domain/evaluate';
 import type { Product } from '../domain/product';
-import { AllergenBadge, DietBadge } from './Badge';
+import { displayName } from '../domain/profiles';
+import { AllergenBadge, DietBadge, VerdictBadge } from './Badge';
 import { AllergenEmblem, DietEmblem } from './Emblem';
 
 // Emblems repeat the status colour so the list can be scanned at a glance; the badge still states it in words.
@@ -29,18 +31,19 @@ const DIET_INK: Record<DietStatus, string> = {
   unknown: 'ink-muted',
 };
 
-const VERDICT_TEXT: Record<Verdict['level'], { title: string; icon: string; tone: string }> = {
-  suitable: { title: 'Sopii profiiliisi', icon: '✓', tone: 'ok' },
-  check: { title: 'Tarkista pakkaus', icon: '!', tone: 'warn' },
-  unsuitable: { title: 'Ei sovi sinulle', icon: '✕', tone: 'bad' },
+const VERDICT_TEXT: Record<Verdict['level'], { own: string; named: string; icon: string; tone: string }> = {
+  suitable: { own: 'Sopii profiiliisi', named: 'sopii', icon: '✓', tone: 'ok' },
+  check: { own: 'Tarkista pakkaus', named: 'tarkista pakkaus', icon: '!', tone: 'warn' },
+  unsuitable: { own: 'Ei sovi sinulle', named: 'ei sovi', icon: '✕', tone: 'bad' },
 };
 
-function VerdictBanner({ verdict }: { verdict: Verdict }) {
-  const { title, icon, tone } = VERDICT_TEXT[verdict.level];
+/** The result for one person. `name` is given when there are several profiles to tell apart. */
+function VerdictBanner({ verdict, name }: { verdict: Verdict; name: string | null }) {
+  const { own, named, icon, tone } = VERDICT_TEXT[verdict.level];
   return (
-    <section className={`verdict tone-${tone}`} aria-label="Sopivuus omaan profiiliin">
+    <section className={`verdict tone-${tone}`} aria-label="Sopivuus profiiliin">
       <h3>
-        <span aria-hidden="true">{icon}</span> {title}
+        <span aria-hidden="true">{icon}</span> {name ? `${name}: ${named}` : own}
       </h3>
       {verdict.issues.length > 0 ? (
         <ul>
@@ -49,8 +52,30 @@ function VerdictBanner({ verdict }: { verdict: Verdict }) {
           ))}
         </ul>
       ) : (
-        <p>Tuotetiedoista ei löytynyt profiiliisi sopimatonta.</p>
+        <p>Tuotetiedoista ei löytynyt profiiliin sopimatonta.</p>
       )}
+    </section>
+  );
+}
+
+/** The results for several people, one row each. */
+function VerdictList({ verdicts }: { verdicts: ProfileVerdict[] }) {
+  return (
+    <section aria-label="Sopivuus profiileihin">
+      <h3>Kenelle sopii?</h3>
+      <ul className="rows">
+        {verdicts.map(({ profile, verdict }) => (
+          <li key={profile.id}>
+            <span>
+              <strong>{displayName(profile)}</strong>
+              <small>
+                {verdict.issues.length > 0 ? verdict.issues.map((issue) => issue.text).join(' · ') : 'Ei löytynyt sopimatonta'}
+              </small>
+            </span>
+            <VerdictBadge level={verdict.level} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -66,15 +91,17 @@ function Ingredients({ text }: { text: string }) {
 
 interface Props {
   product: Product;
-  profile: Profile;
+  profiles: Profile[];
   /** True when the product could not be refreshed and a saved copy is shown. */
   stale: boolean;
   onRefresh: () => void;
   onEditProfile: () => void;
 }
 
-export function ProductView({ product, profile, stale, onRefresh, onEditProfile }: Props) {
-  const verdict = evaluateProfile(product, profile);
+export function ProductView({ product, profiles, stale, onRefresh, onEditProfile }: Props) {
+  const verdicts = evaluateProfiles(product, profiles);
+  const [only] = verdicts;
+  const anySelections = profiles.some((profile) => profile.allergens.length > 0 || profile.diets.length > 0);
   const statuses = ALLERGENS.map((allergen) => ({ ...allergen, status: allergenStatus(product, allergen.id) }));
   const contains = statuses.filter((a) => a.status === 'contains');
   const traces = statuses.filter((a) => a.status === 'traces');
@@ -99,13 +126,17 @@ export function ProductView({ product, profile, stale, onRefresh, onEditProfile 
         </p>
       )}
 
-      {verdict ? (
-        <VerdictBanner verdict={verdict} />
-      ) : (
+      {verdicts.length > 1 && <VerdictList verdicts={verdicts} />}
+      {verdicts.length === 1 && only && (
+        <VerdictBanner verdict={only.verdict} name={profiles.length > 1 ? displayName(only.profile) : null} />
+      )}
+      {verdicts.length === 0 && (
         <p className="notice">
-          Lisää omat allergiasi ja ruokavaliosi, niin näet heti sopiiko tuote sinulle.{' '}
+          {anySelections
+            ? 'Yhtään profiilia ei ole valittu tarkistettavaksi.'
+            : 'Lisää omat allergiasi ja ruokavaliosi, niin näet heti sopiiko tuote sinulle.'}{' '}
           <button type="button" className="link" onClick={onEditProfile}>
-            Avaa profiili
+            Avaa profiilit
           </button>
         </p>
       )}

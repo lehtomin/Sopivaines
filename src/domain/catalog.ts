@@ -31,7 +31,15 @@ export const DIETS = [
 
 export type DietId = (typeof DIETS)[number]['id'];
 
-export interface Profile {
+/** What a person avoids and which diets they follow. */
+export interface Needs {
   allergens: AllergenId[];
   diets: DietId[];
+}
+
+export interface Profile extends Needs {
+  id: string;
+  name: string;
+  /** Whether scanned products are checked for this person on the current shopping trip. */
+  included: boolean;
 }

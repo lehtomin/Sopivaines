@@ -563,8 +563,12 @@ details summary {
 
 /* Profile */
 
+/* A floated legend is laid out as ordinary content inside the box, not on top of its border. */
 .profile legend {
-  padding: 0 0.4rem;
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 1.05rem;
   font-weight: 700;
 }
 

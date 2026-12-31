@@ -91,6 +91,12 @@ const DIET_GLYPHS: Record<DietId, { glyph: LucideIcon; crossed: boolean }> = {
 
 const STRIKE = 'M5.75 5.75 26.25 26.25';
 
+/** Line weight on screen, the same at every emblem size. */
+const STROKE_PX = 1.5;
+const VIEW_BOX = 32;
+const GLYPH_BOX = 20;
+const LUCIDE_GRID = 24;
+
 interface EmblemProps {
   glyph: LucideIcon;
   crossed?: boolean;
@@ -101,6 +107,8 @@ interface EmblemProps {
 /** A glyph inside a ring. Decorative: always shown next to the name it stands for. */
 function Emblem({ glyph: Glyph, crossed = false, size, className }: EmblemProps) {
   const maskId = `emblem-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  // The drawing scales with `size`, so the stroke is set in view box units that come out as STROKE_PX.
+  const stroke = (STROKE_PX * VIEW_BOX) / size;
   return (
     <svg
       className={className ? `emblem ${className}` : 'emblem'}
@@ -109,7 +117,7 @@ function Emblem({ glyph: Glyph, crossed = false, size, className }: EmblemProps)
       viewBox="0 0 32 32"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth={stroke}
       strokeLinecap="round"
       aria-hidden="true"
     >
@@ -117,12 +125,18 @@ function Emblem({ glyph: Glyph, crossed = false, size, className }: EmblemProps)
         // Leaves a gap in the glyph on both sides of the strike line.
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
           <rect width="32" height="32" fill="#fff" stroke="none" />
-          <path d={STRIKE} stroke="#000" strokeWidth="4.4" />
+          <path d={STRIKE} stroke="#000" strokeWidth={stroke + 2.4} />
         </mask>
       )}
       <circle cx="16" cy="16" r="14.5" />
       <g mask={crossed ? `url(#${maskId})` : undefined}>
-        <Glyph x={6} y={6} width={20} height={20} strokeWidth={2.4} />
+        <Glyph
+          x={(VIEW_BOX - GLYPH_BOX) / 2}
+          y={(VIEW_BOX - GLYPH_BOX) / 2}
+          width={GLYPH_BOX}
+          height={GLYPH_BOX}
+          strokeWidth={(stroke * LUCIDE_GRID) / GLYPH_BOX}
+        />
       </g>
       {crossed && <path d={STRIKE} />}
     </svg>

@@ -21,6 +21,9 @@ Allergeenien ja ruokavalioiden tunnuksissa käytetään [Lucide](https://lucide.
 Maapähkinän, sellerin, sinapin ja seesamin kuvakkeet on piirretty samaan tyyliin tiedostossa
 `src/components/Emblem.tsx`.
 
+Sovelluksen nimi on ladottu [Caveat](https://fonts.google.com/specimen/Caveat)-fontilla (SIL Open Font License 1.1). Fontti
+on paketoitu sovellukseen, joten sitä ei ladata ulkopuolisesta palvelusta ja se toimii myös ilman verkkoa.
+
 Sopivuuden tulkinnat:
 
 | Tila | Merkitys |
@@ -48,7 +51,9 @@ npm run preview  # tuotantoversion esikatselu
 Kamera toimii selaimessa vain suojatulla yhteydellä (https) tai osoitteessa `localhost`. Viivakoodin voi aina syöttää
 myös käsin.
 
-Sovelluksen ikonit luodaan tiedostosta `public/logo.svg` komennolla `npm run generate-icons`.
+Sovelluksen ikonit luodaan tiedostosta `public/logo.svg` komennolla `npm run generate-icons`. Sama logo on piirretty
+yläpalkkia varten tiedostossa `src/components/Logo.tsx`, joten muuta molempia, jos muutat logoa. Aja ikonien luonti ennen
+käännöstä, ei sen aikana.
 
 ## Julkaisu
 

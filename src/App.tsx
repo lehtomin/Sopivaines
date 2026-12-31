@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { fetchProduct, productPageUrl } from './api';
 import { HistoryView } from './components/HistoryView';
+import { Leaf, Logo } from './components/Logo';
 import { ProductView } from './components/ProductView';
 import { ProfileView } from './components/ProfileView';
 import { Scanner } from './components/Scanner';
@@ -200,7 +201,14 @@ export function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Sopivaines</h1>
+        <Leaf className="app-header-leaf" />
+        <div className="app-header-brand">
+          <Logo size={52} />
+          <div>
+            <h1>Sopivaines</h1>
+            <p>Sopiiko tämä minulle?</p>
+          </div>
+        </div>
       </header>
 
       <main>

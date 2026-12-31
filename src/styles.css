@@ -1,25 +1,42 @@
 :root {
   color-scheme: light;
-  /* Palette: forest green #405D45, sage #899C7C, pale leaf #DCE5D3, oat #E9DCC8, warm cream #F7F3E9, terracotta #C98770 */
-  --brand: #405d45;
-  --on-brand: #f7f3e9;
-  --accent: #405d45;
-  --sage: #899c7c;
+  /*
+   * Brand palette: forest green #315F46, sage #7A9A78, mint #D8E8D1, cream #F7F3E9, honey #E9B76B, terracotta #C98770.
+   * Honey and terracotta resemble the "check" and "unsuitable" status colours, so they are only used where no
+   * status is shown: the scan frame and the focus ring.
+   */
+  --header-bg: #315f46;
+  --header-bg-end: #3a6e52;
+  --header-text: #f7f3e9;
+  --header-tagline: #d8e8d1;
+  --button-bg: #315f46;
+  --button-text: #f7f3e9;
+  --accent: #315f46;
+  --heading: #315f46;
+  --icon: #315f46;
+  --neutral-icon: #72806f;
+  --control-border: #6f8f6d;
   --focus: #b56a50;
+  --frame: #e9b76b;
   --bg: #f7f3e9;
   --surface: #fffdf9;
-  --text: #26302a;
-  --muted: #5f6b5e;
-  --border: #e9dcc8;
-  /* Status text colours are darkened within each hue so they stay readable on their tinted backgrounds. */
-  --ok: #36533b;
-  --ok-bg: #dce5d3;
-  --warn: #76530f;
-  --warn-bg: #f3e2b3;
-  --bad: #8e3a24;
-  --bad-bg: #f2d5ca;
-  --unknown: #55574d;
-  --unknown-bg: #ece6d8;
+  --highlight: #d8e8d1;
+  --text: #1f2a23;
+  --muted: #566257;
+  --border: #e2dccb;
+  /*
+   * Status colours are kept apart from the brand palette. Each text colour is paired with its own background.
+   * The statuses also differ in lightness, and "unknown" is a cool grey, so they stay distinguishable with a
+   * colour vision deficiency.
+   */
+  --ok: #24543a;
+  --ok-bg: #dcebd5;
+  --warn: #7a5a00;
+  --warn-bg: #f5dda6;
+  --bad: #7f2514;
+  --bad-bg: #efc4b6;
+  --unknown: #3d464d;
+  --unknown-bg: #cbd3d8;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.45;
 }
@@ -27,22 +44,28 @@
 /* Set by applyTheme() from the user's choice or the device setting. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --brand: #4c6e52;
-  --accent: #bcd6b0;
-  --focus: #e0a38d;
-  --bg: #1a211c;
-  --surface: #242d27;
+  --button-bg: #a8c49a;
+  --button-text: #18251d;
+  --accent: #a8c49a;
+  --heading: #d8e8d1;
+  --icon: #d8e8d1;
+  --neutral-icon: #8a9a87;
+  --control-border: #7a9a78;
+  --focus: #e9b76b;
+  --bg: #18251d;
+  --surface: #2d4033;
+  --highlight: #374e3f;
   --text: #f7f3e9;
-  --muted: #a9b5a3;
-  --border: #3a473d;
-  --ok: #bcd6b0;
-  --ok-bg: #2e4634;
-  --warn: #edd08b;
-  --warn-bg: #4b3d14;
-  --bad: #f2b8a5;
-  --bad-bg: #5b2d20;
-  --unknown: #d2cec0;
-  --unknown-bg: #3a3c36;
+  --muted: #b0bfac;
+  --border: #3e5545;
+  --ok: #9ccf93;
+  --ok-bg: #2a5237;
+  --warn: #e0b955;
+  --warn-bg: #5a4712;
+  --bad: #ffd2c6;
+  --bad-bg: #5a2620;
+  --unknown: #e6edf2;
+  --unknown-bg: #4c5760;
 }
 
 * {
@@ -103,13 +126,45 @@ small {
 }
 
 .app-header {
-  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
-  background: var(--brand);
-  color: var(--on-brand);
+  position: relative;
+  overflow: hidden;
+  padding: calc(1.1rem + env(safe-area-inset-top)) 1rem 1.9rem;
+  border-radius: 0 0 50% 50% / 0 0 1.6rem 1.6rem;
+  background: linear-gradient(135deg, var(--header-bg), var(--header-bg-end));
+  color: var(--header-text);
+}
+
+.app-header-leaf {
+  position: absolute;
+  top: -1.5rem;
+  right: -2rem;
+  width: 11rem;
+  color: var(--header-tagline);
+  opacity: 0.16;
+}
+
+.app-header-brand {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.app-header-brand svg {
+  flex: none;
 }
 
 .app-header h1 {
-  font-size: 1.25rem;
+  font-family: 'Caveat', cursive;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.app-header p {
+  margin-top: 0.15rem;
+  color: var(--header-tagline);
+  font-size: 0.85rem;
 }
 
 main {
@@ -118,6 +173,12 @@ main {
   flex-direction: column;
   gap: 1rem;
   padding: 1rem 1rem 6rem;
+}
+
+h2,
+h3,
+legend {
+  color: var(--heading);
 }
 
 h2 {
@@ -142,12 +203,12 @@ h3 {
 }
 
 .button-primary {
-  background: var(--brand);
-  color: var(--on-brand);
+  background: var(--button-bg);
+  color: var(--button-text);
 }
 
 .button-secondary {
-  border-color: var(--sage);
+  border-color: var(--control-border);
   background: var(--surface);
   color: var(--text);
 }
@@ -203,7 +264,7 @@ h3 {
   height: 1.5rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -274,7 +335,7 @@ h3 {
 }
 
 .ink-muted {
-  color: var(--muted);
+  color: var(--neutral-icon);
 }
 
 .chips {
@@ -293,6 +354,12 @@ h3 {
 .notice-warn {
   background: var(--warn-bg);
   color: var(--warn);
+}
+
+/* The pale status tints are close to the page background, so a solid bar in the text colour marks the box. */
+.notice,
+.product .verdict {
+  border-left: 6px solid currentColor;
 }
 
 /* Scan */
@@ -320,7 +387,7 @@ h3 {
   height: 2.5rem;
   margin: 0 auto;
   border: 4px solid var(--border);
-  border-top-color: var(--brand);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -354,7 +421,7 @@ h3 {
 .viewfinder-frame {
   position: absolute;
   inset: 28% 10%;
-  border: 3px solid #fff;
+  border: 3px solid var(--frame);
   border-radius: 0.75rem;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 35%);
 }
@@ -387,7 +454,7 @@ h3 {
   min-width: 0;
   min-height: 3rem;
   padding: 0 0.75rem;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--control-border);
   border-radius: 0.75rem;
   background: var(--surface);
   color: var(--text);
@@ -439,6 +506,7 @@ h3 {
 }
 
 .verdict h3 {
+  color: inherit;
   font-size: 1.3rem;
 }
 
@@ -505,14 +573,25 @@ details summary {
   gap: 0.75rem;
   align-items: center;
   min-height: 2.75rem;
+  margin: 0 -0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.6rem;
   cursor: pointer;
+}
+
+.option:has(input:checked) {
+  background: var(--highlight);
+}
+
+.option .emblem {
+  color: var(--icon);
 }
 
 .option input {
   flex: none;
   width: 1.4rem;
   height: 1.4rem;
-  accent-color: var(--brand);
+  accent-color: var(--accent);
 }
 
 /* History */

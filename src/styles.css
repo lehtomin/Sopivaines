@@ -369,6 +369,13 @@ h3 {
   color: var(--warn);
 }
 
+.update-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* The pale status tints are close to the page background, so a solid bar in the text colour marks the box. */
 .notice,
 .product .verdict {

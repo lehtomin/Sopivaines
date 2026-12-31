@@ -8,6 +8,7 @@ allergeenit sekä sopivuus eri ruokavalioihin.
 - Profiilit: tee enintään kymmenen profiilia, esimerkiksi yksi jokaiselle perheenjäsenelle, ja valitse kenelle
   skannattu tuote tarkistetaan. Tulos näkyy ylimpänä jokaiselle valitulle profiilille.
 - Skannaushistoria, joka toimii myös ilman verkkoyhteyttä
+- Ilmoitus uudesta versiosta: sovellus kertoo, kun päivitys on ladattu, ja vaihtaa siihen painikkeesta
 - Vaalea ja tumma teema: oletuksena puhelimen asetuksen mukaan, vaihdettavissa Profiilit-välilehdeltä
 - Ei palvelinta, käyttäjätilejä eikä seurantaa: profiilit ja historia ovat vain omassa laitteessa
 

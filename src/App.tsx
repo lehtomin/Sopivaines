@@ -6,6 +6,7 @@ import { ProductView } from './components/ProductView';
 import { ProfilePicker } from './components/ProfilePicker';
 import { ProfileView } from './components/ProfileView';
 import { Scanner } from './components/Scanner';
+import { UpdateNotice } from './components/UpdateNotice';
 import type { Profile } from './domain/catalog';
 import { normalise } from './domain/profiles';
 import { normalizeBarcode, type Product } from './domain/product';
@@ -218,6 +219,7 @@ export function App() {
       </header>
 
       <main>
+        <UpdateNotice />
         {tab === 'scan' && scanTab()}
         {tab === 'history' && <HistoryView history={history} profiles={profiles} onOpen={openSaved} onClear={() => setHistory([])} />}
         {tab === 'profile' && <ProfileView profiles={profiles} onChange={changeProfiles} theme={theme} onThemeChange={setTheme} />}
